@@ -33,6 +33,23 @@ export const supabaseApi = {
   async signOut() { await supabase.auth.signOut(); },
   async changePassword(password) { ok(await supabase.auth.updateUser({ password })); },
 
+  // ── two-factor login (authenticator app codes) ──
+  async mfaLevel() {
+    const lv = ok(await supabase.auth.mfa.getAuthenticatorAssuranceLevel());
+    const f = ok(await supabase.auth.mfa.listFactors());
+    const totp = (f.totp || [])[0] || null; // verified factors only
+    return { current: lv.currentLevel, next: lv.nextLevel, factorId: totp ? totp.id : null };
+  },
+  async mfaEnroll() {
+    const d = ok(await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Authenticator " + Date.now() }));
+    return { id: d.id, qr: d.totp.qr_code, secret: d.totp.secret };
+  },
+  async mfaVerify(factorId, code) {
+    const ch = ok(await supabase.auth.mfa.challenge({ factorId }));
+    ok(await supabase.auth.mfa.verify({ factorId, challengeId: ch.id, code: code.trim() }));
+  },
+  async mfaDisable(factorId) { ok(await supabase.auth.mfa.unenroll({ factorId })); },
+
   // ── onboarding plans (everyone signed in can read; only managers can write) ──
   async getPlans() { return Object.fromEntries((ok(await supabase.from("plans").select("key,plan")) || []).map((r) => [r.key, r.plan])); },
   async savePlan(k, plan) { ok(await supabase.from("plans").upsert({ key: k, plan, updated_at: now() })); },

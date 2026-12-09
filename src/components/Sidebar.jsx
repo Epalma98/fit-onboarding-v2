@@ -40,14 +40,14 @@ export default function Sidebar({ isMgr, role, plan, its, done, cur, onToggle, o
                 <div className="rh">{hits.length} result{hits.length === 1 ? "" : "s"} for “{q.trim()}”</div>
                 {hits.map((x) => (
                   <a key={x.id} href={"#" + x.id} onClick={() => setQ("")}>
-                    <b>{x.s.title}</b><small>Day {x.i + 1} · {x.d.name}</small><i>{sm(x.s)}</i>
+                    <b>{x.s.title}</b><small>Day {x.i + 1}: {x.d.name}</small><i>{sm(x.s)}</i>
                   </a>
                 ))}
               </div>
             )}
           </div>
-          <div className="pk">YOUR PROGRESS</div>
-          <div className="pl">{role ? `${role} · ${nDone} of ${its.length} complete (${pct}%)` : "Awaiting assignment"}</div>
+          <div className="pk">{role ? `${role} progress` : "Your progress"}</div>
+          <div className="pl">{role ? `${nDone} of ${its.length} complete` : "Awaiting assignment"}</div>
           <div className="pb"><i style={{ width: pct + "%" }} /></div>
         </>
       )}
@@ -65,7 +65,7 @@ export default function Sidebar({ isMgr, role, plan, its, done, cur, onToggle, o
           <>
             {role && plan.days.map((d, i) => (
               <div key={d.id}>
-                <div className="day">Day {i + 1} · {d.name}</div>
+                <div className="day">Day {i + 1}: {d.name}</div>
                 {its.filter((x) => x.i === i).map((x) => {
                   const ok = !!done[x.id];
                   return (

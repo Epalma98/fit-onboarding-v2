@@ -16,7 +16,7 @@ export default function Login() {
     <div className="login">
       <img src={logo} alt="Fit logo" />
       <div className="card">
-        <h2>Team Onboarding</h2>
+        <h2>Sign in</h2>
         <p className="muted">Sign in with the email your manager set up for you.</p>
         <label className="fl">Email<input type="email" value={email} autoComplete="username" onChange={(e) => setEmail(e.target.value)} /></label>
         <label className="fl">Password<input type="password" value={password} autoComplete="current-password"

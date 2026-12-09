@@ -5,7 +5,7 @@ import { ROLES, rk, uid, getPlan, items } from "../data";
 export function ProgressPage({ emps, plans, onAssign }) {
   return (
     <>
-      <Head ey="Managers" t="Employee Progress" />
+      <Head t="Employee Progress" />
       <p className="muted">New employees appear here after they open the app. Assign a position and hire date to give them their onboarding.</p>
       <div className="wrap">
         <table>
@@ -20,7 +20,7 @@ export function ProgressPage({ emps, plans, onAssign }) {
               const qa = qz.length ? Math.round(qz.reduce((a, b) => a + b, 0) / qz.length) + "%" : "—";
               return (
                 <tr key={e.id}>
-                  <td>{e.profile.name || "Unknown"}<div className="muted" style={{ fontSize: 12 }}>{[e.profile.email, e.profile.phone].filter(Boolean).join(" · ")}</div></td>
+                  <td>{e.profile.name || "Unknown"}<div className="muted" style={{ fontSize: 12 }}>{[e.profile.email, e.profile.phone].filter(Boolean).join(", ")}</div></td>
                   <td>
                     <select value={pos} onChange={(ev) => onAssign(e.id, { ...e.assign, position: ev.target.value })}>
                       <option value="">Unassigned</option>{ROLES.map((r) => <option key={r}>{r}</option>)}
@@ -93,7 +93,7 @@ export function PlansEditor({ plans, edRole, setEdRole, savePlan }) {
   const swap = (a, i, j) => { if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]]; };
   return (
     <>
-      <Head ey="Managers" t="Edit Onboarding" />
+      <Head t="Edit Onboarding" />
       <label className="fl">Editing onboarding for
         <select value={edRole} onChange={(e) => { setEdRole(e.target.value); setEo(""); }}>
           <option value="default">Default (used by positions without their own plan)</option>
@@ -108,7 +108,7 @@ export function PlansEditor({ plans, edRole, setEdRole, savePlan }) {
           ) : (
             <>
               <div className="row" style={{ margin: "0 0 8px" }}>
-                <h3 style={{ margin: 0 }}>Day {i + 1} · {d.name}</h3><span className="sp" />
+                <h3 style={{ margin: 0 }}>Day {i + 1}: {d.name}</h3><span className="sp" />
                 <button className="alt" onClick={() => setEo(d.id)}>Edit day, recap & quiz</button>
                 <button className="alt" onClick={() => confirm("Delete this whole day?") && mut((p) => p.days.splice(i, 1))}>Delete</button>
               </div>
