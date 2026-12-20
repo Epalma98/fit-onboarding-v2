@@ -18,7 +18,7 @@ export default function MfaChallenge({ factorId, onDone }) {
       <div className="card">
         <h2>Two-factor check</h2>
         <p className="muted">Open your authenticator app and enter the 6-digit code for this account.</p>
-        <label className="fl">Code<input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
+        <label className="fl">Code<input type="text" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} onKeyDown={(e) => e.key === "Enter" && code.length === 6 && verify()} /></label>
         <div className="row" style={{ marginBottom: 0 }}>
           <button disabled={busy || code.length !== 6} onClick={verify}>Verify</button>

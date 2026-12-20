@@ -5,15 +5,8 @@ function embedUrl(u) {
   m = u.match(/loom\.com\/share\/(\w+)/); if (m) return "https://www.loom.com/embed/" + m[1];
   return null;
 }
-const PlayIcon = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-    <circle cx="24" cy="24" r="23" /><path d="M20 16l12 8-12 8z" />
-  </svg>
-);
 export default function Video({ url }) {
-  if (!url) return (
-    <div className="novid"><PlayIcon /><b>Video coming soon</b><div className="muted">Your written guide is ready below.</div></div>
-  );
+  if (!url) return null; // no video yet: show nothing
   const e = embedUrl(url);
   if (e) return <iframe className="vid" src={e} allowFullScreen title="Video" />;
   return <video className="vid" controls preload="metadata" src={url} />;

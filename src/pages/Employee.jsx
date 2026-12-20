@@ -21,7 +21,7 @@ const NavBtns = ({ its, k }) => (
 const NotesBox = ({ id, value, onChange, placeholder }) => (
   <div className="nb">
     <div className="nh"><h3>My notes</h3><span className="muted">Saved automatically</span></div>
-    <textarea value={value || ""} placeholder={placeholder} onChange={(e) => onChange(id, e.target.value)} />
+    <textarea name={`notes-${id}`} value={value || ""} placeholder={placeholder} onChange={(e) => onChange(id, e.target.value)} />
   </div>
 );
 

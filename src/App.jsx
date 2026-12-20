@@ -104,7 +104,7 @@ export default function App() {
         {preview && (
           <div className="banner">
             <b>👁 Previewing the employee view — nothing here is saved.</b><span className="sp" />
-            <select value={preview} onChange={(e) => { setPreview(e.target.value); location.hash = ""; }}>
+            <select name="preview-position" value={preview} onChange={(e) => { setPreview(e.target.value); location.hash = ""; }}>
               <option value="Default">Default plan</option>{ROLES.map((r) => <option key={r}>{r}</option>)}
             </select>
             <button className="white" onClick={() => { setPreview(null); location.hash = "progress"; }}>Exit preview</button>
@@ -128,7 +128,7 @@ export default function App() {
       </div>
       {/* DEMO ONLY: switch users to try each view. Remove once you add real sign-in in src/api.js. */}
       {isLocal && <div className="demo">Demo user:{" "}
-        <select value={user.id} onChange={(e) => switchUser(e.target.value)}>
+        <select name="demo-user" value={user.id} onChange={(e) => switchUser(e.target.value)}>
           {DEMO_USERS.map((u) => <option key={u.id} value={u.id}>{u.name}{u.isManager ? " (manager)" : ""}</option>)}
         </select>
       </div>}

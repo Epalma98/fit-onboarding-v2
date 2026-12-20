@@ -18,8 +18,8 @@ export default function Login() {
       <div className="card">
         <h2>Sign in</h2>
         <p className="muted">Sign in with the email your manager set up for you.</p>
-        <label className="fl">Email<input type="email" value={email} autoComplete="username" onChange={(e) => setEmail(e.target.value)} /></label>
-        <label className="fl">Password<input type="password" value={password} autoComplete="current-password"
+        <label className="fl">Email<input type="email" name="email" value={email} autoComplete="username" onChange={(e) => setEmail(e.target.value)} /></label>
+        <label className="fl">Password<input type="password" name="password" value={password} autoComplete="current-password"
           onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run(() => api.signIn(email, password))} /></label>
         <div className="row" style={{ marginBottom: 0 }}>
           <button disabled={busy || !email || !password} onClick={() => run(() => api.signIn(email, password))}>Sign in</button>

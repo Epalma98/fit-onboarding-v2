@@ -6,7 +6,7 @@ export default function ProfilePage({ profile, assign, isManager, onSave }) {
   const [f, setF] = useState(profile);
   const [msg, setMsg] = useState("");
   const field = (label, key, type = "text") => (
-    <label className="fl">{label}<input type={type} value={f[key] || ""} onChange={(e) => setF({ ...f, [key]: e.target.value })} /></label>
+    <label className="fl">{label}<input type={type} name={key} value={f[key] || ""} onChange={(e) => setF({ ...f, [key]: e.target.value })} /></label>
   );
   const save = async () => { try { await onSave({ ...f, updated: Date.now() }); setMsg("Saved ✓"); } catch { setMsg("Couldn’t save"); } };
   return (
@@ -37,7 +37,7 @@ function PasswordCard() {
   return (
     <div className="card">
       <h3>Change password</h3>
-      <label className="fl">New password<input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+      <label className="fl">New password<input type="password" name="new-password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
       <div className="row" style={{ marginBottom: 0 }}><button onClick={save}>Update password</button><span className="muted">{msg}</span></div>
     </div>
   );
@@ -70,7 +70,7 @@ function TwoFactorCard() {
           <p className="muted">Scan this with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy), then enter the 6-digit code it shows.</p>
           <img src={setup.qr} alt="Two-factor QR code" style={{ width: 180, height: 180, background: "#fff" }} />
           <p className="muted">Can’t scan? Enter this key by hand: <b style={{ wordBreak: "break-all" }}>{setup.secret}</b></p>
-          <label className="fl">6-digit code<input type="text" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></label>
+          <label className="fl">6-digit code<input type="text" name="two-factor-code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></label>
           <div className="row" style={{ marginBottom: 0 }}><button disabled={code.length !== 6} onClick={confirm}>Turn on</button><button className="alt" onClick={() => setSetup(null)}>Cancel</button></div>
         </>
       ) : (

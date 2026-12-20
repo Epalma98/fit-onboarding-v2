@@ -34,7 +34,7 @@ export default function Sidebar({ isMgr, role, plan, its, done, cur, onToggle, o
         <>
           <div className="sw">
             <span className="si"><Icon d={SEARCH} /></span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search onboarding" autoComplete="off" />
+            <input name="search" value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search onboarding" autoComplete="off" />
             {query.length >= 2 && (
               <div className="res">
                 <div className="rh">{hits.length} result{hits.length === 1 ? "" : "s"} for “{q.trim()}”</div>
