@@ -84,7 +84,7 @@ export default function App() {
   const k = its.findIndex((x) => x.id === cur);
   if (cur === "profile") page = <ProfilePage key={user.id} profile={me.profile} assign={me.assign} isManager={user.isManager} onSave={saveProfile} />;
   else if (isMgr) page = cur === "plans"
-    ? <PlansEditor plans={plans} edRole={edRole} setEdRole={setEdRole} savePlan={savePlan} />
+    ? <PlansEditor plans={plans} edRole={edRole} setEdRole={setEdRole} savePlan={savePlan} onImported={(key, plan) => setPlans(x => ({ ...x, [key]: plan }))} />
     : <ProgressPage emps={emps} plans={plans} onAssign={assign} />;
   else if (!role) page = (<><Head t="Welcome" s="Your manager hasn’t assigned your onboarding yet. Fill in your profile and check back soon." /><a className="btn" href="#profile">Go to my profile</a></>);
   else if (cur === "notes") page = <NotesPage plan={plan} notes={me.notes} />;
