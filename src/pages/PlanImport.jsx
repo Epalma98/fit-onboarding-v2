@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { DEF, ROLES, getPlan, rk } from "../data";
-import { Head } from "./Employee";
 import { cleanDays, example, parseDraft, promptFor } from "../importPlan";
 
 export default function PlanImport({ position, plans, close, onImported }) {
@@ -11,6 +10,22 @@ export default function PlanImport({ position, plans, close, onImported }) {
   const [days, setDays] = useState(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const heading = useRef(null);
+  const alert = useRef(null);
+  const reviewing = !!days;
+
+  useLayoutEffect(() => {
+    const target = heading.current;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  }, [reviewing]);
+
+  useLayoutEffect(() => {
+    if (!error) return;
+    alert.current.focus({ preventScroll: true });
+    alert.current.scrollIntoView({ block: "center" });
+  }, [error]);
+
   const role = ROLES.find(r => rk(r) === position);
   const count = getPlan(source, position).days.length;
 
@@ -28,7 +43,7 @@ export default function PlanImport({ position, plans, close, onImported }) {
     try {
       setDays(parseDraft(raw));
     } catch (e) {
-      setError(e.message);
+      setError({ message: e.message });
     }
   }
 
@@ -54,14 +69,18 @@ export default function PlanImport({ position, plans, close, onImported }) {
       onImported(position, plan);
       close();
     } catch (e) {
-      setError(e.message);
+      setError({ message: e.message });
     } finally {
       setBusy("");
     }
   }
 
   return <>
-    <Head ey={role} t={days ? "Review imported days" : "Import onboarding"} />
+    <header ref={heading} tabIndex={-1} aria-labelledby="import-title">
+      <div className="eyebrow">{role}</div>
+      <h1 id="import-title">{days ? "Review imported days" : "Import onboarding"}</h1>
+      {days && <strong>{days.length} {days.length === 1 ? "day" : "days"} ready for review. Nothing has been saved yet.</strong>}
+    </header>
     {!days ? <div className="card">
       <h3>1. Prepare your plan</h3>
       <p>Copy the prompt into ChatGPT Free and attach an approved PDF or paste its text.
@@ -117,9 +136,12 @@ export default function PlanImport({ position, plans, close, onImported }) {
         </div>)}
       </fieldset>
     </>}
-    {error && <p role="alert">{error}</p>}
+    {error && <div ref={alert} tabIndex={-1} role="alert" className="card import-error">
+      <strong>{days ? "Could not confirm save" : "Could not open the draft"}</strong>
+      <div>{error.message}</div>
+    </div>}
     <div className="row">
-      <button disabled={!!busy || !raw.trim()} onClick={days ? save : review}>
+      <button disabled={!!busy} onClick={days ? save : review}>
         {busy || (days ? "Append to " + role : "Review draft")}
       </button>
       <button className="alt" disabled={!!busy} onClick={() => {

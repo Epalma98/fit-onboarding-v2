@@ -45,3 +45,11 @@ test("demo preserves existing days and rejects stale and employee writes", async
   localApi.setUser("emp1");
   await assert.rejects(localApi.appendDays({...args, expected: plan}), /manager/);
 });
+
+test("review explains empty input, wrong structure and the failing question", () => {
+  assert.throws(() => parseDraft("  "), /Paste the onboarding JSON/);
+  assert.throws(() => parseDraft('{"plan":[]}'), /"days" list/);
+  const draft = JSON.parse(example);
+  draft.days[0].quiz.push({ q: "Missing choices" });
+  assert.throws(() => parseDraft(JSON.stringify(draft)), /Day 1, question 2/);
+});

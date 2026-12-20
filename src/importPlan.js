@@ -14,20 +14,20 @@ export function cleanDays(days) {
     ) {
       throw Error(prefix + " needs a name, recap, 1–10 sections and 1–10 questions.");
     }
-    const sections = d.sections.map((s) => {
+    const sections = d.sections.map((s, j) => {
       if (!text(s?.title, 200) || !text(s.body, 8000)) {
-        throw Error(prefix + " needs a title and content for every section.");
+        throw Error(prefix + ", section " + (j + 1) + " needs a title (up to 200 characters) and body (up to 8,000).");
       }
       return { title: s.title, body: s.body };
     });
-    const quiz = d.quiz.map((q) => {
+    const quiz = d.quiz.map((q, j) => {
       if (
         !text(q?.q, 500) || !list(q.o, 6) || q.o.length < 2 ||
         !q.o.every((o) => text(o, 300) && !/[\r\n]/.test(o)) ||
         new Set(q.o.map((o) => o.trim().toLowerCase())).size !== q.o.length ||
         !Number.isInteger(q.a) || q.a < 0 || q.a >= q.o.length
       ) {
-        throw Error(prefix + " needs valid questions, 2–6 distinct options and a correct answer.");
+        throw Error(prefix + ", question " + (j + 1) + " needs question text (q), 2–6 distinct options (o) and a correct answer index (a) starting at 0.");
       }
       return { q: q.q, o: q.o, a: q.a };
     });
@@ -56,13 +56,18 @@ If the source is missing, ask me for it instead of generating a plan.`;
 }
 
 export function parseDraft(raw) {
+  if (!raw.trim()) throw Error("Paste the onboarding JSON or choose Use editable template first.");
   if (raw.length > 250000) throw Error("Split the plan into smaller batches of up to 250,000 characters.");
   const input = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   let plan;
   try {
     plan = JSON.parse(input);
-  } catch {
-    throw Error("Copy the complete JSON response from the first { to the last }. Remove any explanation.");
+  } catch (e) {
+    const location = e.message.match(/line [0-9]+ column [0-9]+/)?.[0];
+    throw Error((location ? "Invalid JSON at " + location + ". " : "Invalid or incomplete JSON. ") +
+      "Copy the complete response from the first { to the last }. Remove any explanation.");
   }
-  return cleanDays(plan?.days);
+  if (!Array.isArray(plan?.days))
+    throw Error('Expected a "days" list at the top level. Use Copy AI prompt to get the Fit format.');
+  return cleanDays(plan.days);
 }

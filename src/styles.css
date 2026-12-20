@@ -81,6 +81,7 @@ button:disabled{opacity:.45;cursor:default}
 .hint{font-size:15px;margin:26px 0 0}
 .pdf{font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .fl{display:block;font-size:15px;color:var(--muted);margin:0 0 14px}.fl input,.fl select,.fl textarea{margin-top:5px}
+.card.import-error{border-left:5px solid var(--ink);background:var(--sand);overflow-wrap:anywhere}
 .card input[type=file]{margin:6px 0;font-size:14px}
 
 /* ── Panels ──────────────────────────────────────────────── */
