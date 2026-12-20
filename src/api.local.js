@@ -20,6 +20,18 @@ export const localApi = {
   async getUser() { const id = read("userId", "manager"); return DEMO_USERS.find((u) => u.id === id) || DEMO_USERS[0]; },
   setUser(id) { write("userId", id); },
 
+  async appendDays({ position_key: key, expected, inherited, builtin, additions }) {
+    if (!(await this.getUser()).isManager || !key || key === "default") throw Error("Select a position as a manager.");
+    const plans = read("plans", {});
+    const current = plans[key] ?? null;
+    if (JSON.stringify(current) !== JSON.stringify(expected) ||
+        (!current && JSON.stringify(plans.default ?? null) !== JSON.stringify(inherited)))
+      throw Error("The plan changed. Copy your edits and reload before trying again.");
+    const base = current ?? plans.default ?? builtin;
+    const plan = { ...base, days: [...base.days, ...additions] };
+    write("plans", { ...plans, [key]: plan });
+    return plan;
+  },
   async getPlans() { return read("plans", {}); },                       // { [roleKey|"default"]: plan }
   async savePlan(key, plan) { write("plans", { ...read("plans", {}), [key]: plan }); },
 

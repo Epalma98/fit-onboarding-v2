@@ -1,6 +1,6 @@
 # Fit Team Onboarding (React + Vite)
 
-See [Backend setup](docs/BACKEND_SETUP.md) and [AI PDF import](docs/PDF_IMPORT.md) for signed-in use.
+See [Backend setup](docs/BACKEND_SETUP.md) and [free onboarding import](docs/PDF_IMPORT.md) for signed-in use.
 
 ## Run it
 1. Install Node.js 22 or newer (https://nodejs.org).

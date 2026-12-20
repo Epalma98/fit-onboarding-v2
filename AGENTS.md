@@ -18,10 +18,9 @@ docs/BACKEND_SETUP.md and docs/PDF_IMPORT.md. Keep unrelated user changes.
 - src/api.js selects api.local.js (localStorage demo) or api.supabase.js
   (Auth and Postgres). Preserve both modes. Keep database operations behind the API.
   Enforce access on the server with RLS and authenticated role checks.
-- PDF import requires Supabase. PdfImport.jsx keeps edits in memory until explicit
-  confirmation. The Deno function generates drafts only. Keep shared validation
-  browser-safe and use the conditional append RPC, never the normal upsert.
-  Never put provider keys in VITE_ variables, logs, fixtures or commits.
+- PlanImport.jsx keeps edits in memory until explicit confirmation. src/importPlan.js
+  validates pasted JSON locally. Keep imports free of AI API calls and credentials.
+  Use the conditional append RPC for Supabase and preserve the local demo path.
 
 ## Design
 Preserve the logo, linen #faf7f2, charcoal #252422, stone #bbb4b1, Barlow body,
@@ -32,7 +31,7 @@ mobile layout and print rules. Render imported text as text, never raw HTML.
 
 ## Development
 Use npm ci, npm run dev and npm run build from the repo root with Node 22 or newer.
-For imports run deno test --allow-env tests/import_test.ts and the staging checks
+For imports run node --test and the staging checks
 in docs/PDF_IMPORT.md. Check demo and signed-in flows as applicable. Keep schema
 updates additive for existing installations. Do not rerun schema.sql on live projects.
 Review the branch before merging. Main pushes trigger GitHub Pages deployment.

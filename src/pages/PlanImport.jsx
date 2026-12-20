@@ -2,28 +2,33 @@ import { useState } from "react";
 import { api } from "../api";
 import { DEF, ROLES, getPlan, rk } from "../data";
 import { Head } from "./Employee";
-import { cleanDays, MAX_BYTES } from "../../supabase/functions/import-pdf/validate.js";
+import { cleanDays, example, parseDraft, promptFor } from "../importPlan";
 
-export default function PdfImport({ position, plans, close, onImported }) {
+export default function PlanImport({ position, plans, close, onImported }) {
   const [source] = useState(plans);
-  const [file, setFile] = useState(null);
+  const [raw, setRaw] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
   const [days, setDays] = useState(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const role = ROLES.find(r => rk(r) === position);
   const count = getPlan(source, position).days.length;
 
-  async function generate() {
-    if (!file?.size || file.type !== "application/pdf" || file.size > MAX_BYTES)
-      return setError("Choose a nonempty PDF up to 5 MiB.");
-    setError("");
-    setBusy("Generating draft…");
+  async function copyPrompt() {
     try {
-      setDays(cleanDays(await api.importPdf(file)));
+      await navigator.clipboard.writeText(promptFor(role));
+      setCopyStatus("Prompt copied.");
+    } catch {
+      setCopyStatus("Open the prompt below and copy the text manually.");
+    }
+  }
+
+  function review() {
+    setError("");
+    try {
+      setDays(parseDraft(raw));
     } catch (e) {
       setError(e.message);
-    } finally {
-      setBusy("");
     }
   }
 
@@ -56,16 +61,28 @@ export default function PdfImport({ position, plans, close, onImported }) {
   }
 
   return <>
-    <Head ey={role} t={days ? "Review imported days" : "Import PDF with AI"} />
+    <Head ey={role} t={days ? "Review imported days" : "Import onboarding"} />
     {!days ? <div className="card">
-      <p>Only upload material approved for sharing with Anthropic. Avoid personal or confidential data.
-        Up to 5 MiB and five attempts per manager per UTC day, including AI failures.</p>
-      <label className="fl">Onboarding PDF
-        <input type="file" accept="application/pdf" disabled={!!busy}
-          onChange={e => { setFile(e.target.files[0]); setError(""); }} />
+      <h3>1. Prepare your plan</h3>
+      <p>Copy the prompt into ChatGPT Free and attach an approved PDF or paste its text.
+        Leave out personal and confidential information. Fit never contacts an AI service.</p>
+      <div className="row">
+        <button className="alt" onClick={copyPrompt}>Copy AI prompt</button>
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
+      </div>
+      <div role="status">{copyStatus}</div>
+      <details><summary>View prompt</summary>
+        <textarea aria-label="AI prompt" readOnly rows={10} value={promptFor(role)} onFocus={e => e.target.select()} />
+      </details>
+      <h3>2. Paste your plan</h3>
+      <p>Free usage limits may apply. You can also edit the template yourself without using ChatGPT.</p>
+      {!raw && <button className="link" onClick={() => { setRaw(example); setError(""); }}>Use editable template</button>}
+      <label className="fl">Onboarding JSON
+        <textarea rows={10} spellCheck={false} value={raw}
+          onChange={e => { setRaw(e.target.value); setError(""); }} />
       </label>
     </div> : <>
-      <p>Check the draft against {file.name}, including correct answers. Leaving this page discards unsaved edits.
+      <p>Check the draft against your source, including correct answers. Leaving this page discards unsaved edits.
         Your {count} existing days will stay in place.
         {!source[position] && " This creates a position-specific copy of the default plan."}</p>
       <fieldset disabled={!!busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
@@ -102,11 +119,11 @@ export default function PdfImport({ position, plans, close, onImported }) {
     </>}
     {error && <p role="alert">{error}</p>}
     <div className="row">
-      <button disabled={!!busy || !file} onClick={days ? save : generate}>
-        {busy || (days ? "Append to " + role : "Generate draft")}
+      <button disabled={!!busy || !raw.trim()} onClick={days ? save : review}>
+        {busy || (days ? "Append to " + role : "Review draft")}
       </button>
       <button className="alt" disabled={!!busy} onClick={() => {
-        if (!days || confirm("Discard this draft?")) close();
+        if (!raw || confirm("Discard this draft?")) close();
       }}>Cancel</button>
     </div>
   </>;

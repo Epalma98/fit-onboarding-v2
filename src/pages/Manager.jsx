@@ -1,5 +1,4 @@
-import PdfImport from "./PdfImport";
-import { isLocal } from "../api";
+import PlanImport from "./PlanImport";
 import { useState } from "react";
 
 const Ico = ({ d }) => (
@@ -117,7 +116,7 @@ export function PlansEditor({ plans, edRole, setEdRole, savePlan, onImported }) 
   const [importing, setImporting] = useState(false);
   const [eo, setEo] = useState("");
   const plan = getPlan(plans, edRole);
-  if (importing) return <PdfImport position={edRole} plans={plans}
+  if (importing) return <PlanImport position={edRole} plans={plans}
     close={() => setImporting(false)} onImported={onImported} />;
   const mut = async (fn) => { const p = JSON.parse(JSON.stringify(plan)); fn(p); await savePlan(edRole, p); };
   const swap = (a, i, j) => { if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]]; };
@@ -131,9 +130,9 @@ export function PlansEditor({ plans, edRole, setEdRole, savePlan, onImported }) 
         </select>
       </label>
       {edRole !== "default" && !plans[edRole] && <p className="muted">This position is using the default plan. Your first edit creates its own copy.</p>}
-      {!isLocal && !eo && (edRole === "default"
-        ? <p className="muted">Select a position to import an onboarding PDF.</p>
-        : <button className="alt" onClick={() => setImporting(true)}>Import PDF with AI</button>)}
+      {!eo && (edRole === "default"
+        ? <p className="muted">Select a position to import onboarding content.</p>
+        : <button className="alt" onClick={() => setImporting(true)}>Import onboarding</button>)}
       {plan.days.map((d, i) => {
         const nq = (d.quiz || []).length;
         return (

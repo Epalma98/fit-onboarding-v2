@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { example, parseDraft, promptFor } from "../src/importPlan.js";
+import { localApi } from "../src/api.local.js";
+
+test("prompt contains a working example and the target position", () => {
+  const prompt = promptFor("Front Desk");
+  assert.ok(prompt.includes(example) && prompt.includes("Front Desk"));
+  assert.deepEqual(parseDraft(example), JSON.parse(example).days);
+});
+
+test("accepts fenced responses and strips supplied IDs and video links", () => {
+  const draft = JSON.parse(example);
+  draft.days[0].id = "existing";
+  draft.days[0].sections[0].video = "untrusted";
+  assert.deepEqual(parseDraft("```json\n" + JSON.stringify(draft) + "\n```"), parseDraft(example));
+});
+
+test("rejects invalid, empty, oversized and incomplete replies", () => {
+  for (const raw of ["{", "null", '{"days":[]}', "x".repeat(250001), '{"days":[{}]}'])
+    assert.throws(() => parseDraft(raw));
+});
+
+test("rejects missing answers and duplicate choices", () => {
+  const draft = JSON.parse(example);
+  const q = draft.days[0].quiz[0];
+  q.a = 2;
+  assert.throws(() => parseDraft(JSON.stringify(draft)));
+  q.a = 0;
+  q.o = ["One", " one "];
+  assert.throws(() => parseDraft(JSON.stringify(draft)));
+});
+
+test("demo preserves existing days and rejects stale and employee writes", async () => {
+  const store = new Map();
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+    getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value),
+  }});
+  const args = { position_key: "front-desk", expected: null, inherited: null,
+    builtin: { days: [{ id: "original" }] }, additions: parseDraft(example) };
+  const plan = await localApi.appendDays(args);
+  assert.equal(plan.days[0].id, "original");
+  assert.equal(plan.days.length, 2);
+  await assert.rejects(localApi.appendDays(args), /changed/);
+  localApi.setUser("emp1");
+  await assert.rejects(localApi.appendDays({...args, expected: plan}), /manager/);
+});

@@ -51,14 +51,6 @@ export const supabaseApi = {
   async mfaDisable(factorId) { ok(await supabase.auth.mfa.unenroll({ factorId })); },
 
   // ── onboarding plans (everyone signed in can read; only managers can write) ──
-  async importPdf(file) {
-    const { data, error } = await supabase.functions.invoke("import-pdf", { body: file });
-    if (error) {
-      const detail = await error.context?.json?.().catch(() => null);
-      throw Error(detail?.error || "Import failed. Check your connection and sign-in.");
-    }
-    return data.days;
-  },
   async appendDays(args) {
     const { data, error } = await supabase.rpc("append_pdf_days", args);
     if (error) throw Error("Could not confirm save. Check the plan before retrying.");

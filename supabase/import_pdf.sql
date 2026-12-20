@@ -1,25 +1,5 @@
--- Run after schema.sql. One atomic reservation per valid upload before AI work.
+-- Run after schema.sql to enable manager imports.
 begin;
-create table if not exists public.pdf_usage (
-  manager uuid primary key references auth.users on delete cascade,
-  used_on date not null,
-  attempts integer not null
-);
-alter table public.pdf_usage enable row level security;
-revoke all on public.pdf_usage from public, anon, authenticated;
-
-create or replace function public.reserve_pdf_import() returns boolean
-language plpgsql security definer set search_path = '' as $$
-declare today date := (now() at time zone 'UTC')::date;
-begin
-  if not public.is_manager() then raise insufficient_privilege; end if;
-  insert into public.pdf_usage as u values (auth.uid(), today, 1)
-  on conflict (manager) do update set used_on = today,
-    attempts = case when u.used_on = today then u.attempts + 1 else 1 end
-    where u.used_on < today or (u.used_on = today and u.attempts < 5);
-  return found;
-end $$;
-
 -- Compare the exact reviewed source, including inherited plans. Serialize
 -- creation of missing rows with ordinary editor writes as well as imports.
 create or replace function public.append_pdf_days(
@@ -47,6 +27,6 @@ begin
     on conflict (key) do update set plan = excluded.plan, updated_at = now();
   return result;
 end $$;
-revoke execute on function public.reserve_pdf_import(), public.append_pdf_days(text,jsonb,jsonb,jsonb,jsonb) from public, anon;
-grant execute on function public.reserve_pdf_import(), public.append_pdf_days(text,jsonb,jsonb,jsonb,jsonb) to authenticated;
+revoke execute on function public.append_pdf_days(text,jsonb,jsonb,jsonb,jsonb) from public, anon;
+grant execute on function public.append_pdf_days(text,jsonb,jsonb,jsonb,jsonb) to authenticated;
 commit;
