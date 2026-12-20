@@ -1,10 +1,12 @@
 # Fit Team Onboarding (React + Vite)
 
+See [Backend setup](docs/BACKEND_SETUP.md) and [AI PDF import](docs/PDF_IMPORT.md) for signed-in use.
+
 ## Run it
-1. Install Node.js 18 or newer (https://nodejs.org).
+1. Install Node.js 22 or newer (https://nodejs.org).
 2. In this folder run:
    ```
-   npm install
+   npm ci
    npm run dev
    ```
 3. Open the address it prints (usually http://localhost:5173).
@@ -24,14 +26,14 @@ A small "Demo user" switcher (bottom-right) lets you flip between the Manager an
 - `src/pages/Employee.jsx` – section, recap, quiz, notes pages.
 - `src/pages/Manager.jsx` – employee progress table and the onboarding editor.
 - `src/pages/Profile.jsx` – profile page.
-- `src/styles.css` – all styling (colors: white, black, #2F4C5B).
+- `src/styles.css` – all styling (colors: charcoal, linen and stone).
 
 ## Going live for your team
-Every function in `src/api.js` needs a real backend (Firebase, Supabase, or your own API), plus a real sign-in that returns `{ id, name, isManager }` from `getUser()`. Keep the function names and return shapes and nothing else has to change. Remove the "Demo user" box in `App.jsx` when you do. Then host `dist/` (Netlify, Vercel, etc.).
+Configure Supabase Auth and Postgres using the guides above. The demo user switcher disappears when both Supabase variables are set.
 
 ## Videos
 In Edit Onboarding, paste a direct video file URL (.mp4/.webm) or a YouTube, Vimeo or Loom link.
-This demo has no file uploads, so host your videos somewhere first.
+Video uploads are unsupported, so host your videos somewhere first.
 
 ## PDF / bookmarks
 "Save as PDF" opens the browser's print dialog (choose Save as PDF); it prints every section plus the person's notes. Each section has its own address (e.g. `#d1s2`), so it can be bookmarked.
@@ -41,4 +43,4 @@ This demo has no file uploads, so host your videos somewhere first.
 2. In the repo, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Push (or re-run the "Deploy to GitHub Pages" workflow under the **Actions** tab). When it finishes, your site is at `https://<your-username>.github.io/<repo-name>/`.
 
-Heads-up: a public site shows everything to everyone, and this demo's data stays in each visitor's own browser. Use placeholder content only until `src/api.js` is connected to a real backend with sign-in.
+The Pages site is public. Use placeholder content for the demo. Keep sensitive information out of bundled files and enforce access through Supabase policies.

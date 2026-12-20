@@ -69,7 +69,7 @@ export default function PdfImport({ position, plans, close, onImported }) {
         Your {count} existing days will stay in place.
         {!source[position] && " This creates a position-specific copy of the default plan."}</p>
       <fieldset disabled={!!busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        {days.map((d, i) => <div className="card" key={i}>
+        {days.map((d, i) => <div className="dayc" key={i}>
           <h3>Day {count + i + 1}</h3>
           <label className="fl">Day name<input type="text" maxLength={150} value={d.name}
             onChange={e => change(i, day => day.name = e.target.value)} /></label>
@@ -83,16 +83,18 @@ export default function PdfImport({ position, plans, close, onImported }) {
             <textarea rows={4} maxLength={2500} value={d.recap}
               onChange={e => change(i, day => day.recap = e.target.value)} /></label>
           <h3>End-of-day quiz</h3>
-          {d.quiz.map((q, j) => <div key={j} className="card">
+          {d.quiz.map((q, j) => <div key={j} className="qedit">
             <label className="fl">Question<input type="text" maxLength={500} value={q.q}
               onChange={e => change(i, day => day.quiz[j].q = e.target.value)} /></label>
-            {q.o.map((o, k) => <label className="fl" key={k}>Option {k + 1}
-              <input type="text" maxLength={300} value={o}
-                onChange={e => change(i, day => day.quiz[j].o[k] = e.target.value)} /></label>)}
-            <label className="fl">Correct answer<select value={q.a}
-              onChange={e => change(i, day => day.quiz[j].a = Number(e.target.value))}>
-              {q.o.map((o, k) => <option key={k} value={k}>{k + 1}. {o}</option>)}
-            </select></label>
+            <div className="muted">Tap the circle to mark the correct answer.</div>
+            {q.o.map((o, k) => <div key={k} className={"aopt" + (q.a === k ? " right" : "")}>
+              <button className={"mark" + (q.a === k ? " on" : "")} aria-pressed={q.a === k}
+                aria-label={`Mark answer ${k + 1} as correct`}
+                onClick={() => change(i, day => day.quiz[j].a = k)}>{q.a === k ? "✓" : ""}</button>
+              <input type="text" aria-label={`Answer ${k + 1}`} maxLength={300} value={o}
+                onChange={e => change(i, day => day.quiz[j].o[k] = e.target.value)} />
+              {q.a === k && <span className="ctag">Correct</span>}
+            </div>)}
           </div>)}
           {days.length > 1 && <button className="alt" onClick={() => setDays(days.filter((_, n) => n !== i))}>Remove day</button>}
         </div>)}
