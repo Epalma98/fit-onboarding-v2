@@ -1,9 +1,25 @@
+import { TableImage } from "../components/PdfTable";
+import { tablePattern, contentBlocks } from "../tables";
 import { useState } from "react";
 import Video from "../components/Video";
 import { items, nl, sm } from "../data";
 
 export const Head = ({ ey, t, s }) => (<>{ey && <div className="eyebrow">{ey}</div>}<h1>{t}</h1>{s && <p className="sub">{s}</p>}</>);
-export const Rich = ({ text }) => (<>{(text || "").split(/\n\n+/).map((p, i) => /^# /.test(p) ? <h2 key={i}>{p.slice(2)}</h2> : <p key={i}>{p}</p>)}</>);
+export function Rich({ text, tables = [] }) {
+  return (text || "").split(tablePattern).map((part, index) => {
+    if (index % 2) {
+      const table = tables.find(t => t.id === part);
+      return table ? <TableImage key={index} table={table} /> : null;
+    }
+    return contentBlocks(part).map(({ kind, lines }, i) => {
+      const key = index + "-" + i;
+      if (kind === "heading") return <h2 key={key}>{lines[0]}</h2>;
+      if (kind === "list")
+        return <ul key={key}>{lines.map((line,j) => <li key={j}>{line}</li>)}</ul>;
+      return <p key={key} style={{ whiteSpace: "pre-line" }}>{lines.join("\n")}</p>;
+    });
+  });
+}
 const PdfLink = () => <a className="pdf" href="#" onClick={(e) => { e.preventDefault(); window.print(); }}>Save as PDF</a>;
 const Foot = ({ children }) => (
   <>
@@ -31,7 +47,7 @@ export function SectionPage({ x, its, k, notes, setNote }) {
     <>
       <Head ey={`Day ${x.i + 1}: ${x.d.name}`} t={s.title} s={s.sub} />
       <Video url={s.video} />
-      <div className="body"><Rich text={s.body} /></div>
+      <div className="body"><Rich text={s.body} tables={s.tables} /></div>
       <NotesBox id={x.id} value={notes[x.id]} onChange={setNote} placeholder="Type your notes for this section…" />
       <Foot><NavBtns its={its} k={k} /></Foot>
     </>

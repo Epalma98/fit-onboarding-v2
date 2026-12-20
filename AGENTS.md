@@ -35,3 +35,7 @@ For imports run node --test and the staging checks
 in docs/PDF_IMPORT.md. Check demo and signed-in flows as applicable. Keep schema
 updates additive for existing installations. Do not rerun schema.sql on live projects.
 Review the branch before merging. Main pushes trigger GitHub Pages deployment.
+
+PDF tables use inline body markers resolved against section.tables. Only accept
+images from the local PDF picker, never from pasted JSON. Preserve marker order,
+print rendering and old plain-text sections. Test with a multi-page PDF.

@@ -1,9 +1,13 @@
+import { Rich } from "./Employee";
+import PdfTable from "../components/PdfTable";
+import { withTables } from "../tables";
 import { useLayoutEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { DEF, ROLES, getPlan, rk } from "../data";
 import { cleanDays, example, parseDraft, promptFor } from "../importPlan";
 
 export default function PlanImport({ position, plans, close, onImported }) {
+  const pdfSource = useState(null);
   const [source] = useState(plans);
   const [raw, setRaw] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
@@ -48,7 +52,8 @@ export default function PlanImport({ position, plans, close, onImported }) {
   }
 
   function change(i, edit) {
-    const next = structuredClone(days);
+    const next = days.slice();
+    next[i] = { ...days[i], sections: days[i].sections.map(s => ({ ...s })), quiz: structuredClone(days[i].quiz) };
     edit(next[i]);
     setDays(next);
     setError("");
@@ -56,9 +61,9 @@ export default function PlanImport({ position, plans, close, onImported }) {
 
   async function save() {
     try {
-      const additions = cleanDays(days).map(d => ({
+      const additions = cleanDays(days).map((d,i) => ({
         ...d, id: "d" + crypto.randomUUID(),
-        sections: d.sections.map(s => ({ ...s, id: "s" + crypto.randomUUID(), sub: "", video: "" })),
+        sections: d.sections.map((s,j) => ({ ...withTables(s, days[i].sections[j].tables), id: "s" + crypto.randomUUID(), sub: "", video: "" })),
       }));
       if (!confirm(`Append ${days.length} day(s) after ${count} existing day(s) for ${role}? Employees will see the changes.`)) return;
       setBusy("Saving…");
@@ -69,7 +74,7 @@ export default function PlanImport({ position, plans, close, onImported }) {
       onImported(position, plan);
       close();
     } catch (e) {
-      setError({ message: e.message });
+      setError({ message: e.message, validation: e.message.startsWith("Select the original") });
     } finally {
       setBusy("");
     }
@@ -101,7 +106,7 @@ export default function PlanImport({ position, plans, close, onImported }) {
           onChange={e => { setRaw(e.target.value); setError(""); }} />
       </label>
     </div> : <>
-      <p>Check the draft against your source, including correct answers. Leaving this page discards unsaved edits.
+      <p>For each table marker, select the original area from your PDF. Check the draft against your source, including correct answers. Leaving this page discards unsaved edits.
         Your {count} existing days will stay in place.
         {!source[position] && " This creates a position-specific copy of the default plan."}</p>
       <fieldset disabled={!!busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
@@ -114,6 +119,12 @@ export default function PlanImport({ position, plans, close, onImported }) {
               onChange={e => change(i, day => day.sections[j].title = e.target.value)} /></label>
             <label className="fl">Content<textarea rows={6} maxLength={8000} value={s.body}
               onChange={e => change(i, day => day.sections[j].body = e.target.value)} /></label>
+            <details className="section-preview">
+              <summary>Preview section</summary>
+              <div className="body"><Rich text={s.body} tables={s.tables} /></div>
+            </details>
+            <PdfTable section={s} source={pdfSource}
+              update={patch => change(i, day => Object.assign(day.sections[j], patch))} />
           </div>)}
           <label className="fl">Next day’s recap (headline, then one point per line)
             <textarea rows={4} maxLength={2500} value={d.recap}
@@ -137,7 +148,7 @@ export default function PlanImport({ position, plans, close, onImported }) {
       </fieldset>
     </>}
     {error && <div ref={alert} tabIndex={-1} role="alert" className="card import-error">
-      <strong>{days ? "Could not confirm save" : "Could not open the draft"}</strong>
+      <strong>{days ? (error.validation ? "Table needed before saving" : "Could not confirm save") : "Could not open the draft"}</strong>
       <div>{error.message}</div>
     </div>}
     <div className="row">

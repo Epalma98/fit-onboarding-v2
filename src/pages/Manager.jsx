@@ -1,3 +1,5 @@
+import PdfTable from "../components/PdfTable";
+import { withTables } from "../tables";
 import PlanImport from "./PlanImport";
 import { useState } from "react";
 
@@ -49,15 +51,29 @@ export function ProgressPage({ emps, plans, onAssign }) {
 }
 
 function SecForm({ s, onSave, onCancel }) {
-  const [f, setF] = useState({ title: s.title, sub: s.sub || "", body: s.body, video: s.video || "" });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  async function save() {
+    setSaving(true);
+    try {
+      await onSave(withTables(f, f.tables));
+    } catch (e) {
+      setError(e.name === "QuotaExceededError" ? "Browser storage is full. Try a smaller table image." : e.message);
+      setSaving(false);
+    }
+  }
+  const [f, setF] = useState({ tables: s.tables, title: s.title, sub: s.sub || "", body: s.body, video: s.video || "" });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   return (
     <div className="card" style={{ margin: "8px 0" }}>
       <label className="fl">Section title<input type="text" name="title" value={f.title} onChange={set("title")} /></label>
       <label className="fl">Subtitle (one line under the title)<input type="text" name="subtitle" value={f.sub} onChange={set("sub")} /></label>
       <label className="fl">Content (blank line = new paragraph; start a line with # for a heading)<textarea name="body" style={{ minHeight: 160 }} value={f.body} onChange={set("body")} /></label>
+      <PdfTable section={f} update={patch => setF({ ...f, ...patch })} />
       <label className="fl">Video link (.mp4/.webm URL, or a YouTube, Vimeo or Loom link)<input type="text" name="video" value={f.video} onChange={set("video")} /></label>
-      <div className="row"><button onClick={() => onSave(f)}>Save</button><button className="alt" onClick={onCancel}>Cancel</button></div>
+      {error && <p role="alert">{error}</p>}
+      <div className="row"><button disabled={saving} onClick={save}>{saving ? "Saving…" : "Save"}</button>
+        <button disabled={saving} className="alt" onClick={onCancel}>Cancel</button></div>
     </div>
   );
 }
@@ -148,7 +164,12 @@ export function PlansEditor({ plans, edRole, setEdRole, savePlan, onImported }) 
               </div>
             )}
             {d.sections.map((s, j) => eo === s.id ? (
-              <SecForm key={s.id} s={s} onCancel={() => setEo("")} onSave={(v) => { setEo(""); mut((p) => Object.assign(p.days[i].sections[j], v)); }} />
+              <SecForm key={s.id} s={s} onCancel={() => setEo("")} onSave={async v => {
+                const next = structuredClone(plan);
+                Object.assign(next.days[i].sections[j], v);
+                await savePlan(edRole, next, true);
+                setEo("");
+              }} />
             ) : (
               <div className="srow" key={s.id}>
                 <span className="t">{s.title}</span>{s.video && <span className="vtag">Video</span>}

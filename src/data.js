@@ -33,4 +33,4 @@ export const items = (pl) => {
 };
 export const ttl = (x) => x.t === "sec" ? x.s.title : x.t === "recap" ? "A fresh day. A quick reset." : `Day ${x.i + 1} Quiz`;
 export const nl = (x) => x.t === "recap" ? `Day ${x.i + 1} Recap` : ttl(x);
-export const sm = (s) => s.sub || (s.body || "").replace(/^#.*\n+/, "").split("\n")[0].slice(0, 120);
+export const sm = (s) => s.sub || (s.body || "").replace(/\[\[table:[^\]]+\]\]/gi, "Table").replace(/^#.*\n+/, "").split("\n")[0].slice(0, 120);

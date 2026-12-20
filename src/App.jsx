@@ -74,7 +74,12 @@ export default function App() {
     if (persist) timer.current = setTimeout(() => api.saveNotes(user.id, notes), 500);
   };
   const saveProfile = async (p) => { patch({ profile: p }); await api.saveProfile(user.id, p); };
-  const savePlan = async (key, p) => { setPlans((x) => ({ ...x, [key]: p })); await api.savePlan(key, p); };
+  const savePlan = async (key, p, waitForSave = false) => {
+    const apply = () => setPlans(x => ({ ...x, [key]: p }));
+    if (!waitForSave) apply();
+    await api.savePlan(key, p);
+    if (waitForSave) apply();
+  };
   const assign = async (id, a) => { await api.saveAssign(id, a); setEmps(await api.listEmployees()); };
   const switchUser = (id) => { api.setUser(id); setPreview(null); location.hash = ""; load(); };
 
@@ -121,7 +126,7 @@ export default function App() {
           <div key={x.id}>
             <div className="eyebrow">Day {x.i + 1}: {x.d.name}</div>
             <h1>{x.t === "sec" ? x.s.title : "Recap"}</h1>
-            {x.t === "sec" ? <Rich text={x.s.body} /> : <p>{(plan.days[x.i - 1].recap || "").split("\n").join(" · ")}</p>}
+            {x.t === "sec" ? <Rich text={x.s.body} tables={x.s.tables} /> : <p>{(plan.days[x.i - 1].recap || "").split("\n").join(" · ")}</p>}
             {me.notes[x.id] && <p><b>My notes: </b>{me.notes[x.id]}</p>}
           </div>
         ))}

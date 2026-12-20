@@ -38,3 +38,25 @@ in staging with a manager and verify employees cannot import. For SQL checks use
 a disposable test database with an existing employee. As administrator, run
 `psql -v ON_ERROR_STOP=1 -v employee_id=EMPLOYEE_UUID -f tests/import_database.sql`
 with test connection settings. The transaction rolls back its changes.
+
+## Keep original PDF tables
+
+Use the current Copy AI prompt with the source PDF. It asks ChatGPT to put a
+marker like `[[table:3]]` in the section body for each table on physical page 3.
+Check against the PDF because ChatGPT can miss tables or count pages differently.
+
+1. In Review imported days, click **Select table from PDF page …**. For older
+   plans, use **Edit** on the section and **+ Add original PDF table** instead.
+2. Choose the source PDF (up to 40 MiB). Confirm the page, drag a box around
+   the full table and its notes, or adjust the percentage boundaries. Check
+   for private content. Write a useful table description for screen readers.
+3. Click **Use selected table**. Check the image and move its entire marker
+   in Content to change its position. Remove any duplicated prose. Repeat for
+   each page of a multi-page table. Review the section and save as usual.
+
+Fit renders PDF pages locally with PDF.js. It saves only selected PNG images in the
+plan, visible to users with plan access. The PDF is never uploaded by Fit. A crop
+preserves visual layout, not searchable text, interactive links or vector data.
+Check fonts and legibility before saving. Large scans may need multiple crops
+(limit 1.5 million encoded characters per crop). Images count against browser
+storage in the demo and database storage and transfer on shared plans.
