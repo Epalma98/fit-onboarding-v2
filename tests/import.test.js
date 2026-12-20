@@ -74,3 +74,13 @@ test("keeps quoted text and rejects broken or ambiguous replies", () => {
   assert.throws(() => parseDraft('{"days":['), /Invalid JSON/);
   assert.throws(() => parseDraft("```json {} ```\n```json {} ```"), /just one/);
 });
+
+test("rich-text line breaks, encoded indentation and escaped links", () => {
+  const plan = JSON.parse(example);
+  plan.days[0].sections[0].body = "Email a@example.org\nVisit https://www.example.org or read &#x20;";
+  const pasted = JSON.stringify(plan, null, 2)
+    .replace(/([@.:])(?=[a-z/])/g, "\\$1")
+    .replace(/\n /g, "\\\r\n&#x20;").replace(/\n}/g, "\\\n}");
+  assert.deepEqual(parseDraft(pasted), plan.days);
+  assert.deepEqual(parseDraft(pasted.replaceAll("\\\r\n", "\\ ")), plan.days);
+});

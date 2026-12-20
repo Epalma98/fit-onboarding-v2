@@ -63,6 +63,10 @@ function readPlan(input) {
     const parsed = JSON.parse(input);
     return typeof parsed === "string" ? JSON.parse(parsed) : parsed;
   } catch {
+    // Rich-text copies can escape physical line breaks and encode indentation.
+    // Skip quoted strings so literal entities and escaped newlines survive.
+    input = input.replace(/"(?:\\.|[^"\\])*"|\\(?:\r?\n|(?=[ \t]*&#x20;))|&#x20;/gi,
+      token => token.startsWith('"') ? token : token.endsWith("\n") ? "\n" : " ");
     // Some tools copy the contents of a JSON string without its outer quotes.
     if (/^\{\s*\\"/.test(input)) return JSON.parse(JSON.parse('"' + input + '"'));
     try {
