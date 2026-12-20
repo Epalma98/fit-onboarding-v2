@@ -53,3 +53,24 @@ test("review explains empty input, wrong structure and the failing question", ()
   draft.days[0].quiz.push({ q: "Missing choices" });
   assert.throws(() => parseDraft(JSON.stringify(draft)), /Day 1, question 2/);
 });
+
+test("accepts common copy formats without changing the plan", () => {
+  const compact = JSON.stringify(JSON.parse(example));
+  const escaped = JSON.stringify(compact);
+  for (const input of [
+    compact.replace(/"([^"]*)"/g, "“$1”"),
+    compact.replace('"days"', "'days'"),
+    compact.replace('"days"', 'days'),
+    compact.replace('{', '{\u200b'),
+    escaped, escaped.slice(1, -1),
+    "Here is the plan\n```json\n" + compact + "\n```\nDone",
+  ]) assert.deepEqual(parseDraft(input), parseDraft(example));
+});
+
+test("keeps quoted text and rejects broken or ambiguous replies", () => {
+  const draft = JSON.parse(example);
+  draft.days[0].name = "Say “hello”";
+  assert.deepEqual(parseDraft(JSON.stringify(draft)), draft.days);
+  assert.throws(() => parseDraft('{"days":['), /Invalid JSON/);
+  assert.throws(() => parseDraft("```json {} ```\n```json {} ```"), /just one/);
+});
